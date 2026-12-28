@@ -31,9 +31,21 @@ function photo(i){
   const d=date(i);return path(info(clamp(utc(d.getUTCFullYear(),d.getUTCMonth()+1,15)-T0)).ph);
 }
 function theme(m){const s=document.documentElement.style;s.setProperty("--m",MAU[m]);s.setProperty("--on",(m==7||m==8)?"#1d1400":"#fff");s.setProperty("--tab",(m==7||m==8)?"#8a5a00":MAU[m])}
+// các mốc sắp tới, tính từ hôm nay: mùng 1/rằm, hai cái Tết, sự kiện riêng gần nhất
+function drawSoon(){
+  const now=todayIdx(),find=f=>DB.days.findIndex((r,i)=>i>=now&&f(r,i));
+  const ram=find(r=>r[0]==1||r[0]==15),am=find(r=>r[0]==1&&r[1]==1&&!r[3]),duong=find((r,i)=>iso(i).endsWith("-01-01"));
+  const l=[[duong,"Tết Dương"],[am,"Tết Âm"]];
+  if(ram!=am)l.push([ram,ram<0?"":DB.days[ram][0]==1?"Mùng 1":"Rằm"]);
+  live().forEach(g=>{const i=dates(g,now)[0];if(i!=null)l.push([i,g.n,1])});
+  const own=l.filter(x=>x[2]).sort((a,b)=>a[0]-b[0])[0];
+  $("#soon").innerHTML="";
+  l.filter(x=>x[0]>=0&&(!x[2]||x==own)).sort((a,b)=>a[0]-b[0]).forEach(([i,n])=>{const e=document.createElement("button");
+    e.innerHTML=`<b>${i==now?"Hôm nay":i-now+" ngày"}</b>${esc(n)}`;e.onclick=()=>goTo(i);$("#soon").append(e)});
+}
 function render(){
   const d=date(cur),t=info(cur),m=d.getUTCMonth(),sun=d.getUTCDay()==0?" sun":"";
-  theme(m);
+  theme(m);drawSoon();
   $("#sheet").innerHTML=`<button class="spine" onclick="show('month')">THÁNG ${m+1} • ${d.getUTCFullYear()}</button>
   ${t.hol?`<div class="hol">${t.hol}</div>`:""}
   <div class="thu${sun}">${THU[d.getUTCDay()]}</div><div class="num${sun}">${d.getUTCDate()}</div>
@@ -102,6 +114,7 @@ function dates(g,from){
 }
 const label=g=>g.k=="am"?`${g.d}/${g.m} âm`:g.k=="duong"?`${g.d}/${g.m} dương`:`${g.d}/${g.m}/${g.y}`;
 function drawG(){
+  drawSoon();
   const now=todayIdx(),tet=DB.days.findIndex((r,i)=>i>=now&&r[0]==1&&r[1]==1&&!r[3]);
   const y=date(now).getUTCFullYear(),duong=utc(date(now).getUTCMonth()||date(now).getUTCDate()>1?y+1:y,1,1)-T0;
   $("#tet").innerHTML=[[duong,"Tết Dương lịch"],[tet,"Tết Nguyên đán"]].filter(([i])=>i>=0&&i<=LAST).sort((a,b)=>a[0]-b[0])

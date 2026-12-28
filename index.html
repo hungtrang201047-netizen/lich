@@ -39,8 +39,11 @@ nav button.on{color:var(--tab);font-weight:700}
 .good{color:#12803c}.bad{color:#d61616}
 .gio{border-top:1px solid #d7cdbe;margin:0 16px;padding:5px 0 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;font-size:13px;font-weight:600}
 .gio b{grid-column:1/-1;color:#946200;font-size:11px}
-.hint{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#6e6455}
-.hint button{border:0;background:none;color:inherit;font-size:13px;padding:6px 4px}
+.hint{display:flex;align-items:stretch;gap:3px;margin:0 -6px}
+.hint button{border:0;background:none;color:#6e6455;padding:0}.hint .ar{font-size:26px;width:24px}
+#soon{flex:1;min-width:0;display:flex;gap:5px}
+#soon button{flex:1;min-width:0;background:#fffdf7;border:1px solid #cdc4b4;border-radius:10px;padding:3px 2px;font-size:11px;font-weight:600;color:#3c362c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#soon b{display:block;font-size:14px;color:#c40000}
 .box{background:#fffdf7;border:1px solid #d8d0c0;border-radius:14px;padding:12px;margin-bottom:10px}
 .head{display:flex;justify-content:space-between;align-items:center;background:var(--m);color:var(--on);border-radius:14px;padding:8px;margin-bottom:8px;font-weight:800;font-size:19px}
 .head button{border:0;background:rgba(255,255,255,.25);color:inherit;border-radius:10px;font-size:20px;width:40px;height:36px}
@@ -63,7 +66,7 @@ a.go{display:block;text-align:center;text-decoration:none}
 <main>
 <section class="view on" id="today">
   <div class="stack"><div class="ring" style="left:18%"></div><div class="ring" style="right:18%"></div><div class="sheet" id="sheet"></div></div>
-  <div class="hint"><button onclick="flip(-1)">‹ Hôm trước</button><button onclick="goToday()"><b>Hôm nay</b></button><button onclick="flip(1)">Hôm sau ›</button></div>
+  <div class="hint"><button class="ar" onclick="flip(-1)" aria-label="Hôm trước">‹</button><div id="soon"></div><button class="ar" onclick="flip(1)" aria-label="Hôm sau">›</button></div>
 </section>
 <section class="view" id="month"></section>
 <section class="view" id="conv">
@@ -82,6 +85,8 @@ a.go{display:block;text-align:center;text-decoration:none}
 </section>
 <section class="view" id="gio">
   <div class="box count" id="tet"></div>
+  <a class="go" id="sub" style="margin:0">Đăng ký nhắc mùng 1, rằm vào Lịch iPhone</a>
+  <p class="note">Bấm trên iPhone rồi chọn Đăng ký. Lịch có đến hết 2037, nhắc lúc 19:00 tối hôm trước.</p>
   <div class="box"><label>Tên ngày giỗ, sự kiện</label><input id="gn" placeholder="Ví dụ: Giỗ ông nội">
   <label>Loại</label><select id="gk" onchange="kindChange()"><option value="am">Hằng năm theo âm lịch (giỗ)</option><option value="duong">Hằng năm theo dương lịch (sinh nhật, ngày cưới)</option><option value="mot">Một lần (ngày thi, lịch hẹn)</option></select>
   <div class="row" id="gdm"><div><label>Ngày <span id="ldm"></span></label><input type="number" id="gd" min="1" max="31" inputmode="numeric"></div><div><label>Tháng <span id="lmm"></span></label><input type="number" id="gm" min="1" max="12" inputmode="numeric"></div></div>
@@ -93,11 +98,9 @@ a.go{display:block;text-align:center;text-decoration:none}
   <div id="gh1"><button class="go" onclick="sync()">🔁 Đồng bộ ngay</button><button class="go alt" onclick="unlink()">Ngắt trên máy này</button></div>
   <p class="note" id="smsg"></p></div>
   <button class="go" onclick="ics()">Đưa ngày giỗ, sự kiện vào Lịch iPhone</button>
-  <a class="go" id="sub">Đăng ký nhắc mùng 1, rằm vào Lịch iPhone</a>
-  <p class="note">Bấm trên iPhone rồi chọn Đăng ký. Lịch có đến hết 2037, nhắc lúc 19:00 tối hôm trước.</p>
   <div class="row"><button class="go alt" onclick="backup()">Sao lưu</button><button class="go alt" onclick="$('#rf').click()">Khôi phục</button></div>
   <input type="file" id="rf" accept=".json" hidden onchange="restore(this)">
-  <p class="note">Dữ liệu lưu trên máy này và trong Gist riêng của bạn nếu bật đồng bộ. Phiên bản 6.</p>
+  <p class="note">Dữ liệu lưu trên máy này và trong Gist riêng của bạn nếu bật đồng bộ. Phiên bản 7.</p>
 </section>
 </main>
 <nav></nav>
