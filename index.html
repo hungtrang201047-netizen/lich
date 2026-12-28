@@ -32,7 +32,10 @@ nav button.on{color:var(--tab);font-weight:700}
 .pic{flex:1;min-height:40px;margin:8px 16px;border-radius:12px;background:#e8eef5 center 70%/cover no-repeat}
 .lunar{color:#d61616;font-size:22px;font-weight:800}
 .cc{font-size:13.5px;font-weight:600;margin-top:2px}
-.cols{display:flex;margin:8px 8px 6px}.cols div{flex:1;font-size:16px;font-weight:800}.cols small{display:block;font-size:11px;color:#777;font-weight:500}
+.cols{display:flex;margin:8px 8px 6px}.cols div{flex:1;font-size:15px;font-weight:800;white-space:nowrap}.cols small{display:block;font-size:11px;color:#777;font-weight:500}
+.xh{font-size:12px;color:#5c5446;margin:0 6px 5px}.xh b{color:#0e0e0e}
+.count{text-align:center;font-size:14px}.count b{font-size:30px;color:#d61616;margin-right:6px}.count small{display:block;color:#777;font-size:12px}
+[hidden]{display:none!important}
 .good{color:#12803c}.bad{color:#d61616}
 .gio{border-top:1px solid #d7cdbe;margin:0 16px;padding:5px 0 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;font-size:13px;font-weight:600}
 .gio b{grid-column:1/-1;color:#946200;font-size:11px}
@@ -66,6 +69,7 @@ input[type=checkbox]{width:auto;margin-right:6px}
   <div class="box"><b>Dương → Âm</b><label>Ngày dương lịch</label><input type="date" id="d1"><button class="go" onclick="s2l()">Xem</button></div>
   <div class="box"><b>Âm → Dương</b><div class="row"><div><label>Ngày</label><input type="number" id="ld" min="1" max="30" value="1" inputmode="numeric"></div><div><label>Tháng</label><input type="number" id="lm" min="1" max="12" value="1" inputmode="numeric"></div><div><label>Năm</label><input type="number" id="ly" min="2026" max="2037" inputmode="numeric"></div></div>
   <label><input type="checkbox" id="ln">Tháng nhuận</label><button class="go" onclick="l2s()">Đổi ngày</button><p class="note" id="cmsg"></p></div>
+  <div class="box"><b>Khoảng cách hai ngày</b><div class="row"><div><label>Từ ngày</label><input type="date" id="k1" onchange="span()"></div><div><label>Đến ngày</label><input type="date" id="k2" onchange="span()"></div></div><p class="note" id="kout"></p></div>
   <div class="box"><b>Ảnh trên tờ lịch</b><select id="mode"><option value="d">Mỗi ngày một ảnh (như màn hình khóa)</option><option value="m">Mỗi tháng một ảnh</option></select>
   <button class="go alt" onclick="offline()">Tải toàn bộ ảnh để dùng không mạng</button><p class="note" id="omsg">Khoảng 15 MB, nên dùng Wi-Fi.</p></div>
 </section>
@@ -76,14 +80,22 @@ input[type=checkbox]{width:auto;margin-right:6px}
   <p class="note">Kết quả là ngày Hoàng đạo, không phạm Tam nương, Nguyệt kỵ. Đây là quan niệm dân gian, chỉ để tham khảo.</p></div><div id="fout"></div>
 </section>
 <section class="view" id="gio">
+  <div class="box count" id="tet"></div>
   <div class="box"><label>Tên ngày giỗ, sự kiện</label><input id="gn" placeholder="Ví dụ: Giỗ ông nội">
-  <div class="row"><div><label>Ngày âm</label><input type="number" id="gd" min="1" max="30" inputmode="numeric"></div><div><label>Tháng âm</label><input type="number" id="gm" min="1" max="12" inputmode="numeric"></div></div>
+  <label>Loại</label><select id="gk" onchange="kindChange()"><option value="am">Hằng năm theo âm lịch (giỗ)</option><option value="duong">Hằng năm theo dương lịch (sinh nhật, ngày cưới)</option><option value="mot">Một lần (ngày thi, lịch hẹn)</option></select>
+  <div class="row" id="gdm"><div><label>Ngày <span id="ldm"></span></label><input type="number" id="gd" min="1" max="31" inputmode="numeric"></div><div><label>Tháng <span id="lmm"></span></label><input type="number" id="gm" min="1" max="12" inputmode="numeric"></div></div>
+  <div id="gdate"><label>Ngày dương lịch</label><input type="date" id="gdv" min="2026-01-01" max="2037-12-31"></div>
   <button class="go" onclick="addG()">Thêm</button></div>
   <div id="glist"></div>
-  <button class="go" onclick="ics()">Đưa vào app Lịch của iPhone</button>
+  <div class="box"><b>Đồng bộ laptop và iPhone</b>
+  <div id="gh0"><label>Mã GitHub (chỉ cấp quyền gist)</label><input type="password" id="gt" autocomplete="off" placeholder="Dán mã vào đây"><button class="go" onclick="setToken()">Lưu mã và đồng bộ</button></div>
+  <div id="gh1"><button class="go" onclick="sync()">🔁 Đồng bộ ngay</button><button class="go alt" onclick="unlink()">Ngắt trên máy này</button></div>
+  <p class="note" id="smsg"></p></div>
+  <button class="go" onclick="ics()">Đưa ngày giỗ, sự kiện vào Lịch iPhone</button>
+  <button class="go" onclick="icsRam()">Nhắc mùng 1, ngày rằm (12 tháng tới)</button>
   <div class="row"><button class="go alt" onclick="backup()">Sao lưu</button><button class="go alt" onclick="$('#rf').click()">Khôi phục</button></div>
   <input type="file" id="rf" accept=".json" hidden onchange="restore(this)">
-  <p class="note">Dữ liệu chỉ lưu trên máy này. Hãy sao lưu sau khi nhập.</p>
+  <p class="note">Dữ liệu lưu trên máy này và trong Gist riêng của bạn nếu bật đồng bộ. Phiên bản 5.</p>
 </section>
 </main>
 <nav></nav>

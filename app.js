@@ -5,6 +5,8 @@ const THU=["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ
 // màu gáy theo tháng dương; tháng 8, 9 nền vàng nên dùng chữ sẫm cho dễ đọc
 const MAU=["#C62828","#E85D8E","#65A832","#009688","#E53935","#0288D1","#8055B5","#E9AA13","#CE8A13","#E66A24","#99613F","#244C86"];
 const GOOD=[0,1,4,5,7,10];
+// hướng xuất hành theo can của ngày: Giáp Ất Bính Đinh Mậu Kỷ Canh Tân Nhâm Quý
+const HY=["Đông Bắc","Tây Bắc","Tây Nam","Nam","Đông Nam"],TAI=["Đông Nam","Đông Nam","Đông","Đông","Bắc","Nam","Tây Nam","Tây Nam","Tây","Tây Bắc"];
 let DB,T0,LAST,cur=0,mon;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert("Không lưu được trên máy này.")}}};
 const utc=(y,m,d)=>Date.UTC(y,m-1,d)/864e5;
@@ -19,6 +21,7 @@ function info(i){
   for(let h=0;h<12;h++)if(GOOD.includes((h-st+12)%12))hours.push(`${CHI[h]} ${(23+2*h)%24}–${(1+2*h)%24}h`);
   return {D,M,Y,leap,than:DB.than[than],good:GOOD.includes(than),truc:TRUC[truc],tk:DB.tk[tk],hol:hol<0?null:DB.hol[hol],ph:DB.photo[ph],hours,
     day:CAN[dc]+" "+CHI[dz],month:CAN[(Y*12+M+3)%10]+" "+CHI[(M+1)%12],year:CAN[(Y+6)%10]+" "+CHI[(Y+8)%12],
+    xung:CHI[(dz+6)%12],hy:HY[dc%5],tai:TAI[dc],
     bad:[3,7,13,18,22,27].includes(D)?"Tam nương":[5,14,23].includes(D)?"Nguyệt kỵ":null};
 }
 const path=n=>{const g=n.split("-")[0];return `anh/${g=="tet"?"le":g}/${n}.jpg`};
@@ -38,6 +41,7 @@ function render(){
   <div class="lunar">${t.D} tháng ${t.M}${t.leap?" nhuận":""} âm lịch</div>
   <div class="cc">Ngày ${t.day} • Tháng ${t.month}<br>Năm ${t.year}${t.bad?` • <span class="bad">${t.bad}</span>`:""}</div>
   <div class="cols"><div class="${t.good?"good":"bad"}">${t.good?"Hoàng đạo":"Hắc đạo"}<small>${t.than}</small></div><div>Trực ${t.truc}<small>12 Trực</small></div><div>${t.tk}<small>Tiết khí</small></div></div>
+  <div class="xh">Xung tuổi <b>${t.xung}</b> • Hỷ thần <b>${t.hy}</b> • Tài thần <b>${t.tai}</b></div>
   <div class="gio"><b>GIỜ HOÀNG ĐẠO</b>${t.hours.map(h=>`<span>${h}</span>`).join("")}</div>`;
   [-1,1].forEach(k=>new Image().src=photo(clamp(cur+k)));
 }
@@ -78,30 +82,98 @@ function find(){
   $("#fout").innerHTML=out.join("")||'<p class="note">Không có ngày phù hợp.</p>';
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-// mỗi năm âm một lần: tháng thường; ngày 30 rơi vào tháng thiếu thì lấy ngày 29
-function dates(g,from){const out=[];for(let y=2026;y<=2037;y++){let i=findLunar(g.d,g.m,y,0);if(i<0&&g.d==30)i=findLunar(29,g.m,y,0);if(i>=from)out.push(i)}return out}
-function drawG(){
-  const l=store.get("gio",[]),now=todayIdx();
-  $("#glist").innerHTML=l.map((g,k)=>{const n=dates(g,now)[0];return `<div class="item"><span onclick="${n==null?"":`goTo(${n})`}"><b>${esc(g.n)}</b> (${+g.d}/${+g.m} âm)<br>${n==null?"Ngoài khoảng dữ liệu":vn(n)+" • còn "+(n-now)+" ngày"}</span><button onclick="delG(${k})">Xóa</button></div>`}).join("");
+// sự kiện: k = am (hằng năm âm), duong (hằng năm dương), mot (một lần); x = đã xóa; t = lúc sửa cuối
+const keyOf=g=>[g.k,g.d,g.m,g.k=="mot"?g.y:0,g.n].join("|");
+function norm(l){return (Array.isArray(l)?l:[]).map(g=>g&&{n:String(g.n||"").slice(0,100),d:+g.d,m:+g.m,y:+g.y||0,k:["duong","mot"].includes(g.k)?g.k:"am",t:+g.t||0,x:g.x?1:0})
+  .filter(g=>g&&g.n&&g.d>=1&&g.d<=(g.k=="am"?30:31)&&g.m>=1&&g.m<=12)}
+const all=()=>norm(store.get("gio",[]));
+const live=()=>all().filter(g=>!g.x);
+function merge(a,b){const M=new Map();for(const g of [...a,...b]){const o=M.get(keyOf(g));if(!o||g.t>o.t||(g.t==o.t&&g.x))M.set(keyOf(g),g)}
+  return [...M.values()].sort((p,q)=>keyOf(p)<keyOf(q)?-1:1)}
+const monthLen=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+// âm: tháng thường, ngày 30 rơi vào tháng thiếu thì lấy 29; dương: 29/2 năm thường lấy 28/2
+function dates(g,from){
+  let l=[];
+  if(g.k=="mot")l=[utc(g.y,g.m,g.d)-T0];
+  else for(let y=2026;y<=2037;y++){
+    if(g.k=="duong")l.push(utc(y,g.m,Math.min(g.d,monthLen(y,g.m)))-T0);
+    else{let i=findLunar(g.d,g.m,y,0);if(i<0&&g.d==30)i=findLunar(29,g.m,y,0);l.push(i)}}
+  return l.filter(i=>i>=0&&i>=from&&i<=LAST);
 }
-function addG(){const n=$("#gn").value.trim(),d=+$("#gd").value,m=+$("#gm").value;
-  if(!n||!(d>=1&&d<=30)||!(m>=1&&m<=12))return alert("Nhập đủ tên, ngày âm (1–30), tháng âm (1–12).");
-  store.set("gio",[...store.get("gio",[]),{n,d,m}]);$("#gn").value="";drawG()}
-function delG(k){const l=store.get("gio",[]);if(!confirm("Xóa “"+l[k].n+"”?"))return;l.splice(k,1);store.set("gio",l);drawG()}
+const label=g=>g.k=="am"?`${g.d}/${g.m} âm`:g.k=="duong"?`${g.d}/${g.m} dương`:`${g.d}/${g.m}/${g.y}`;
+function drawG(){
+  const now=todayIdx(),tet=DB.days.findIndex((r,i)=>i>=now&&r[0]==1&&r[1]==1&&!r[3]);
+  $("#tet").innerHTML=tet<0?"":`<b>${tet-now}</b> ngày nữa đến Tết Nguyên đán<small>${vn(tet)}</small>`;
+  const l=live().map(g=>({g,i:dates(g,now)[0]})).sort((a,b)=>(a.i??1e9)-(b.i??1e9));
+  $("#glist").innerHTML="";
+  l.forEach(({g,i})=>{const e=document.createElement("div");e.className="item";
+    e.innerHTML=`<span><b>${esc(g.n)}</b> (${label(g)})<br>${i==null?"Đã qua hoặc ngoài khoảng dữ liệu":vn(i)+" • "+(i==now?"<b>hôm nay</b>":"còn "+(i-now)+" ngày")}</span><button>Xóa</button>`;
+    if(i!=null)e.firstChild.onclick=()=>goTo(i);
+    e.lastChild.onclick=()=>delG(keyOf(g));$("#glist").append(e)});
+  const has=!!store.get("gh","");$("#gh0").hidden=has;$("#gh1").hidden=!has;
+}
+function kindChange(){const one=$("#gk").value=="mot";$("#gdm").hidden=one;$("#gdate").hidden=!one;
+  $("#ldm").textContent=$("#gk").value=="am"?"(âm)":"(dương)";$("#lmm").textContent=$("#ldm").textContent}
+function save(l){store.set("gio",l);drawG();if(store.get("gh",""))sync()}
+function addG(){const n=$("#gn").value.trim(),k=$("#gk").value;let d=+$("#gd").value,m=+$("#gm").value,y=0;
+  if(k=="mot"){if(!$("#gdv").value)return alert("Chọn ngày.");[y,m,d]=$("#gdv").value.split("-").map(Number)}
+  const max=k=="am"?30:monthLen(2028,m);
+  if(!n||!(m>=1&&m<=12)||!(d>=1&&d<=max))return alert("Nhập đủ tên và ngày, tháng hợp lệ.");
+  const g={n,d,m,y,k,t:Date.now(),x:0};save(merge(all().filter(o=>keyOf(o)!=keyOf(g)),[g]));$("#gn").value=""}
+function delG(key){const l=all(),g=l.find(o=>keyOf(o)==key);if(!g||!confirm("Xóa “"+g.n+"”?"))return;g.x=1;g.t=Date.now();save(l)}
 async function share(name,type,text){
   const f=new File([text],name,{type});
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;a.click();
 }
+const c8=i=>iso(i).replaceAll("-","");
+const vevent=(i,uid,title)=>["BEGIN:VEVENT",`UID:${uid}@lichviet`,"DTSTAMP:20260101T000000Z",`DTSTART;VALUE=DATE:${c8(i)}`,`DTEND;VALUE=DATE:${new Date((T0+i+1)*864e5).toISOString().slice(0,10).replaceAll("-","")}`,`SUMMARY:${title.replace(/[\\;,]/g,"\\$&").replace(/[\r\n]+/g," ")}`,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Nhắc lịch","TRIGGER:-P1D","END:VALARM","END:VEVENT"];
+const calendar=(name,ev)=>share(name,"text/calendar",["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//LichViet//VI",...ev,"END:VCALENDAR"].join("\r\n"));
 function ics(){
-  const l=store.get("gio",[]);if(!l.length)return alert("Chưa có ngày nào.");
-  const c=i=>iso(i).replaceAll("-",""),out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//LichViet//VI"];
-  l.forEach(g=>dates(g,todayIdx()).forEach(i=>out.push("BEGIN:VEVENT",`UID:${c(i)}-${g.d}-${g.m}-${encodeURIComponent(g.n).slice(0,40)}@lichviet`,"DTSTAMP:20260101T000000Z",`DTSTART;VALUE=DATE:${c(i)}`,`DTEND;VALUE=DATE:${new Date((T0+i+1)*864e5).toISOString().slice(0,10).replaceAll("-","")}`,`SUMMARY:${g.n.replace(/[\\;,]/g,"\\$&")} (${g.d}/${g.m} âm)`,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Nhắc ngày âm lịch","TRIGGER:-P1D","END:VALARM","END:VEVENT")));
-  share("ngay-gio.ics","text/calendar",out.concat("END:VCALENDAR").join("\r\n"));
+  const ev=[];live().forEach(g=>dates(g,todayIdx()).forEach(i=>ev.push(...vevent(i,`${c8(i)}-${g.d}-${g.m}-${encodeURIComponent(g.n).slice(0,40)}${g.k=="am"?"":"-"+g.k}`,`${g.n} (${label(g)})`))));
+  if(!ev.length)return alert("Chưa có ngày nào sắp tới.");
+  calendar("ngay-gio.ics",ev);
 }
-function backup(){share("lich-viet-sao-luu.json","application/json",JSON.stringify(store.get("gio",[])))}
-async function restore(el){try{const l=JSON.parse(await el.files[0].text()).filter(g=>g.n&&g.d>=1&&g.d<=30&&g.m>=1&&g.m<=12).map(g=>({n:String(g.n),d:+g.d,m:+g.m}));
-  if(confirm(`Thay danh sách hiện tại bằng ${l.length} mục trong tệp?`)){store.set("gio",l);drawG()}}catch(e){alert("Tệp không đúng định dạng.")}el.value=""}
+function icsRam(){
+  const ev=[],a=todayIdx();
+  for(let i=a;i<=Math.min(LAST,a+365);i++){const t=info(i);if(t.D==1||t.D==15)ev.push(...vevent(i,`${c8(i)}-ram`,`${t.D==1?"Mùng 1":"Rằm"} tháng ${t.M}${t.leap?" nhuận":""} âm lịch`))}
+  calendar("mung1-ram.ics",ev);
+}
+function backup(){share("lich-viet-sao-luu.json","application/json",JSON.stringify(live()))}
+async function restore(el){try{const l=norm(JSON.parse(await el.files[0].text())).filter(g=>!g.x),now=Date.now();
+  if(confirm(`Thay danh sách hiện tại bằng ${l.length} mục trong tệp?`))save(merge(all().map(g=>({...g,x:1,t:now})),l.map(g=>({...g,t:now+1}))))}catch(e){alert("Tệp không đúng định dạng.")}el.value=""}
+// đồng bộ qua một Gist riêng (không công khai) trong tài khoản GitHub của người dùng
+const FILE="lich-viet-du-lieu.json";
+async function gh(path,opt={}){
+  const r=await fetch("https://api.github.com"+path,{...opt,cache:"no-store",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+store.get("gh","")}});
+  if(!r.ok)throw Object.assign(new Error(),{status:r.status});return r.json();
+}
+async function findGist(){
+  let found=null;
+  for(let p=1;p<=10;p++){const l=await gh(`/gists?per_page=100&page=${p}`);for(const g of l)if(g.files[FILE]&&(!found||g.created_at<found.created_at))found=g;if(l.length<100)break}
+  return found?.id;
+}
+async function syncOnce(retry){
+  let id=store.get("gist","")||await findGist();
+  if(!id){const g=await gh("/gists",{method:"POST",body:JSON.stringify({description:"Lịch Việt - dữ liệu ngày giỗ",public:false,files:{[FILE]:{content:JSON.stringify(all())}}})});store.set("gist",g.id);return}
+  let f;
+  try{f=(await gh("/gists/"+id)).files[FILE]}catch(e){if(e.status==404&&retry){store.set("gist","");return syncOnce(false)}throw e}
+  let far=[];if(f){const text=f.truncated?await(await fetch(f.raw_url,{cache:"no-store"})).text():f.content;far=norm(JSON.parse(text))}
+  const merged=merge(all(),far);store.set("gio",merged);
+  if(JSON.stringify(merged)!=JSON.stringify(merge(far,[])))await gh("/gists/"+id,{method:"PATCH",body:JSON.stringify({files:{[FILE]:{content:JSON.stringify(merged)}}})});
+  store.set("gist",id);
+}
+let queue=Promise.resolve();
+function sync(){
+  return queue=queue.then(async()=>{const s=$("#smsg");if(!store.get("gh",""))return;s.textContent="Đang đồng bộ…";
+    try{await syncOnce(true);s.textContent="Đã đồng bộ lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}
+    catch(e){s.textContent=e.status==401?"Mã sai hoặc đã hết hạn. Bấm Ngắt rồi nhập mã mới.":e.status==403||e.status==404?"GitHub từ chối: mã cần có quyền gist.":!navigator.onLine?"Không có mạng. Sẽ đồng bộ khi bấm lại.":"Đồng bộ chưa được, thử lại sau."}
+    drawG()});
+}
+function setToken(){const v=$("#gt").value.trim();if(!v)return;store.set("gh",v);store.set("gist","");$("#gt").value="";drawG();sync()}
+function unlink(){if(!confirm("Ngắt đồng bộ trên máy này? Ngày giỗ trên máy vẫn giữ nguyên."))return;store.set("gh","");store.set("gist","");$("#smsg").textContent="";drawG()}
+function span(){const a=$("#k1").value,b=$("#k2").value;if(!a||!b)return;
+  const n=Math.abs(idx(b)-idx(a));$("#kout").textContent=`${n} ngày`+(n>=7?` (${Math.floor(n/7)} tuần ${n%7} ngày)`:"")}
 async function offline(){
   const msg=$("#omsg");if(!("caches" in window))return msg.textContent="Trình duyệt không hỗ trợ.";
   const c=await caches.open("anh-v1");let n=0,err=0;
@@ -121,9 +193,10 @@ fetch("data.json").then(r=>r.json()).then(j=>{
   DB=j;const[a,b,c]=j.start.split("-").map(Number);T0=utc(a,b,c);LAST=j.days.length-1;cur=todayIdx();
   const d=date(cur);mon=[d.getUTCFullYear(),d.getUTCMonth()];
   $("#d1").value=iso(cur);$("#f1").value=iso(cur);$("#f2").value=iso(clamp(cur+60));$("#ly").value=d.getUTCFullYear();
+  $("#k1").value=iso(cur);$("#k2").value=iso(cur);span();kindChange();
   TRUC.forEach(t=>$("#ftr").add(new Option(t,t)));
   $("#mode").value=store.get("mode","d");$("#mode").onchange=e=>{store.set("mode",e.target.value);render()};
-  render();show("today");
-  let last=todayIdx();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&todayIdx()!=last){last=todayIdx();goToday()}});
+  render();show("today");if(store.get("gh",""))sync();
+  let last=todayIdx();document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(store.get("gh",""))sync();if(todayIdx()!=last){last=todayIdx();goToday()}});
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
