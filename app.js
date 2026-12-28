@@ -41,7 +41,7 @@ function drawSoon(){
   const own=l.filter(x=>x[2]).sort((a,b)=>a[0]-b[0])[0];
   $("#soon").innerHTML="";
   l.filter(x=>x[0]>=0&&(!x[2]||x==own)).sort((a,b)=>a[0]-b[0]).forEach(([i,n])=>{const e=document.createElement("button");
-    e.innerHTML=`<b>${i==now?"Hôm nay":i-now+" ngày"}</b>${esc(n)}`;e.onclick=()=>goTo(i);$("#soon").append(e)});
+    e.innerHTML=`<em>${i==now?"Đúng":"Còn"}</em><b>${i==now?"hôm nay":i-now+"<small> ngày</small>"}</b><span>${esc(n)}</span>`;e.onclick=()=>goTo(i);$("#soon").append(e)});
 }
 function render(){
   const d=date(cur),t=info(cur),m=d.getUTCMonth(),sun=d.getUTCDay()==0?" sun":"";
@@ -53,7 +53,7 @@ function render(){
   <div class="lunar">${t.D} tháng ${t.M}${t.leap?" nhuận":""} âm lịch</div>
   <div class="cc">Ngày ${t.day} • Tháng ${t.month}<br>Năm ${t.year}${t.bad?` • <span class="bad">${t.bad}</span>`:""}</div>
   <div class="cols"><div class="${t.good?"good":"bad"}">${t.good?"Hoàng đạo":"Hắc đạo"}<small>${t.than}</small></div><div>Trực ${t.truc}<small>12 Trực</small></div><div>${t.tk}<small>Tiết khí</small></div></div>
-  <div class="xh">Xung tuổi <b>${t.xung}</b> • Hỷ thần <b>${t.hy}</b> • Tài thần <b>${t.tai}</b></div>
+  <div class="xh">Xung <b>${t.xung}</b> • Hỷ thần <b>${t.hy}</b> • Tài thần <b>${t.tai}</b></div>
   <div class="gio"><b>GIỜ HOÀNG ĐẠO</b>${t.hours.map(h=>`<span>${h}</span>`).join("")}</div>`;
   [-1,1].forEach(k=>new Image().src=photo(clamp(cur+k)));
 }

@@ -11,39 +11,41 @@
 html,body{height:100%;overflow:hidden;background:#ede8dc;color:#0e0e0e;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
 body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 main{flex:1;min-height:0;position:relative}
-.view{position:absolute;inset:0;overflow-y:auto;padding:10px 14px;display:none}
+.view{position:absolute;inset:0;overflow-y:auto;padding:8px 14px;display:none}
 .view.on{display:block}
 #today.on{display:flex;flex-direction:column;overflow:hidden;touch-action:none}
-nav{display:flex;background:#fff;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:11px;color:#77777c}
+nav{display:flex;background:#fff;border-top:1px solid #ddd;padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 14px))}
+nav button{flex:1;border:0;background:none;padding:6px 0 5px;font-size:11px;color:#77777c}
 nav button i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
 nav button.on{color:var(--tab);font-weight:700}
 .item button{border:1px solid #c9c0ae;background:#fff;color:#b00;border-radius:8px;padding:6px 10px;font-size:13px}
-.stack{flex:1;min-height:0;position:relative;margin:12px 0 14px;perspective:1200px}
+.stack{flex:1;min-height:0;position:relative;margin:10px 0 13px;perspective:1200px}
 .stack:before,.stack:after{content:"";position:absolute;left:8px;right:8px;bottom:-6px;height:30px;background:#f4efe4;border:1px solid #cdc4b4;border-radius:0 0 16px 16px}
 .stack:after{left:16px;right:16px;bottom:-11px;z-index:-1;background:#e9e2d4}
 .sheet{position:absolute;inset:0;background:#fffdf7;border:1px solid #cdc4b4;border-radius:16px;display:flex;flex-direction:column;text-align:center;z-index:1;transform-origin:50% 0;overflow:hidden}
-.spine{background:var(--m);color:var(--on);font-weight:800;font-size:22px;padding:22px 0 10px;border:0;width:100%}
+.spine{background:var(--m);color:var(--on);font-weight:800;font-size:21px;padding:15px 0 7px;border:0;width:100%}
 .ring{position:absolute;top:-10px;width:9px;height:32px;border-radius:5px;background:#afb2ba;z-index:3;box-shadow:0 0 0 1px #8a8d95}
 .hol{background:#d61616;color:#fff;border-radius:20px;font-size:12px;font-weight:700;align-self:center;padding:3px 12px;margin-top:6px}
 .thu{font-family:Thu,cursive;font-weight:700;font-size:40px;line-height:1.15}
-.num{font-weight:800;font-size:min(116px,13.5vh);line-height:.95;letter-spacing:-3px}
+.num{font-weight:800;font-size:min(112px,12.5vh);line-height:.95;letter-spacing:-3px}
 .sun{color:#d61616}
 .pic{flex:1;min-height:40px;margin:8px 16px;border-radius:12px;background:#e8eef5 center 70%/cover no-repeat}
 .lunar{color:#d61616;font-size:22px;font-weight:800}
 .cc{font-size:13.5px;font-weight:600;margin-top:2px}
 .cols{display:flex;margin:8px 8px 6px}.cols div{flex:1;font-size:15px;font-weight:800;white-space:nowrap}.cols small{display:block;font-size:11px;color:#777;font-weight:500}
-.xh{font-size:12px;color:#5c5446;margin:0 6px 5px}.xh b{color:#0e0e0e}
+.xh{font-size:11px;color:#5c5446;margin:0 2px 4px;white-space:nowrap}.xh b{color:#0e0e0e}
 .count{text-align:center;font-size:14px}.count b{font-size:30px;color:#d61616;margin-right:6px}.count small{display:block;color:#777;font-size:12px}
 [hidden]{display:none!important}
 .good{color:#12803c}.bad{color:#d61616}
 .gio{border-top:1px solid #d7cdbe;margin:0 16px;padding:5px 0 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;font-size:13px;font-weight:600}
 .gio b{grid-column:1/-1;color:#946200;font-size:11px}
-.hint{display:flex;align-items:stretch;gap:3px;margin:0 -6px}
-.hint button{border:0;background:none;color:#6e6455;padding:0}.hint .ar{font-size:26px;width:24px}
-#soon{flex:1;min-width:0;display:flex;gap:5px}
-#soon button{flex:1;min-width:0;background:#fffdf7;border:1px solid #cdc4b4;border-radius:10px;padding:3px 2px;font-size:11px;font-weight:600;color:#3c362c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#soon b{display:block;font-size:14px;color:#c40000}
+.hint{display:flex;align-items:stretch;gap:2px;margin:0 -10px}
+.hint button{border:0;background:none;color:#6e6455;padding:0}.hint .ar{font-size:24px;width:18px}
+#soon{flex:1;min-width:0;display:flex;gap:4px}
+#soon button{flex:1;min-width:0;background:#fffdf7;border:1px solid #cdc4b4;border-radius:10px;padding:2px 1px;color:#3c362c}
+#soon b{display:block;font-size:15px;line-height:1.15;color:#c40000;white-space:nowrap}#soon small{font-size:9.5px}
+#soon em{display:block;font-style:normal;font-size:9.5px;line-height:1.1;color:#6b6254}
+#soon span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10px;font-weight:600;line-height:1.15}
 .box{background:#fffdf7;border:1px solid #d8d0c0;border-radius:14px;padding:12px;margin-bottom:10px}
 .head{display:flex;justify-content:space-between;align-items:center;background:var(--m);color:var(--on);border-radius:14px;padding:8px;margin-bottom:8px;font-weight:800;font-size:19px}
 .head button{border:0;background:rgba(255,255,255,.25);color:inherit;border-radius:10px;font-size:20px;width:40px;height:36px}
@@ -100,7 +102,7 @@ a.go{display:block;text-align:center;text-decoration:none}
   <button class="go" onclick="ics()">Đưa ngày giỗ, sự kiện vào Lịch iPhone</button>
   <div class="row"><button class="go alt" onclick="backup()">Sao lưu</button><button class="go alt" onclick="$('#rf').click()">Khôi phục</button></div>
   <input type="file" id="rf" accept=".json" hidden onchange="restore(this)">
-  <p class="note">Dữ liệu lưu trên máy này và trong Gist riêng của bạn nếu bật đồng bộ. Phiên bản 7.</p>
+  <p class="note">Dữ liệu lưu trên máy này và trong Gist riêng của bạn nếu bật đồng bộ. Phiên bản 8.</p>
 </section>
 </main>
 <nav></nav>
