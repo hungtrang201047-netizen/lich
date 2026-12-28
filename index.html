@@ -55,6 +55,7 @@ input,select{width:100%;font-size:16px;padding:9px;border:1px solid #c9c0ae;bord
 input[type=checkbox]{width:auto;margin-right:6px}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .go{width:100%;border:0;border-radius:10px;background:var(--m);color:var(--on);font-size:16px;font-weight:700;padding:11px;margin-top:10px}
+a.go{display:block;text-align:center;text-decoration:none}
 .alt{background:#e7e1d3;color:#222}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%;background:#fffdf7;border:1px solid #d8d0c0;border-radius:12px;padding:10px 12px;margin-bottom:7px;font-size:14px;color:#0e0e0e}
 .note{font-size:12px;color:#6e6455;line-height:1.45;margin:6px 2px}
@@ -92,10 +93,11 @@ input[type=checkbox]{width:auto;margin-right:6px}
   <div id="gh1"><button class="go" onclick="sync()">🔁 Đồng bộ ngay</button><button class="go alt" onclick="unlink()">Ngắt trên máy này</button></div>
   <p class="note" id="smsg"></p></div>
   <button class="go" onclick="ics()">Đưa ngày giỗ, sự kiện vào Lịch iPhone</button>
-  <button class="go" onclick="icsRam()">Nhắc mùng 1, ngày rằm (12 tháng tới)</button>
+  <a class="go" id="sub">Đăng ký nhắc mùng 1, rằm vào Lịch iPhone</a>
+  <p class="note">Bấm trên iPhone rồi chọn Đăng ký. Lịch có đến hết 2037, nhắc lúc 19:00 tối hôm trước.</p>
   <div class="row"><button class="go alt" onclick="backup()">Sao lưu</button><button class="go alt" onclick="$('#rf').click()">Khôi phục</button></div>
   <input type="file" id="rf" accept=".json" hidden onchange="restore(this)">
-  <p class="note">Dữ liệu lưu trên máy này và trong Gist riêng của bạn nếu bật đồng bộ. Phiên bản 5.</p>
+  <p class="note">Dữ liệu lưu trên máy này và trong Gist riêng của bạn nếu bật đồng bộ. Phiên bản 6.</p>
 </section>
 </main>
 <nav></nav>

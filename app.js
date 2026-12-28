@@ -103,7 +103,9 @@ function dates(g,from){
 const label=g=>g.k=="am"?`${g.d}/${g.m} âm`:g.k=="duong"?`${g.d}/${g.m} dương`:`${g.d}/${g.m}/${g.y}`;
 function drawG(){
   const now=todayIdx(),tet=DB.days.findIndex((r,i)=>i>=now&&r[0]==1&&r[1]==1&&!r[3]);
-  $("#tet").innerHTML=tet<0?"":`<b>${tet-now}</b> ngày nữa đến Tết Nguyên đán<small>${vn(tet)}</small>`;
+  const y=date(now).getUTCFullYear(),duong=utc(date(now).getUTCMonth()||date(now).getUTCDate()>1?y+1:y,1,1)-T0;
+  $("#tet").innerHTML=[[duong,"Tết Dương lịch"],[tet,"Tết Nguyên đán"]].filter(([i])=>i>=0&&i<=LAST).sort((a,b)=>a[0]-b[0])
+    .map(([i,n])=>`<div>${i==now?`<b>Hôm nay</b> là ${n}`:`<b>${i-now}</b> ngày nữa đến ${n}`}<small>${vn(i)}</small></div>`).join("");
   const l=live().map(g=>({g,i:dates(g,now)[0]})).sort((a,b)=>(a.i??1e9)-(b.i??1e9));
   $("#glist").innerHTML="";
   l.forEach(({g,i})=>{const e=document.createElement("div");e.className="item";
@@ -127,17 +129,12 @@ async function share(name,type,text){
   const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;a.click();
 }
 const c8=i=>iso(i).replaceAll("-","");
-const vevent=(i,uid,title)=>["BEGIN:VEVENT",`UID:${uid}@lichviet`,"DTSTAMP:20260101T000000Z",`DTSTART;VALUE=DATE:${c8(i)}`,`DTEND;VALUE=DATE:${new Date((T0+i+1)*864e5).toISOString().slice(0,10).replaceAll("-","")}`,`SUMMARY:${title.replace(/[\\;,]/g,"\\$&").replace(/[\r\n]+/g," ")}`,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Nhắc lịch","TRIGGER:-P1D","END:VALARM","END:VEVENT"];
+const vevent=(i,uid,title)=>["BEGIN:VEVENT",`UID:${uid}@lichviet`,"DTSTAMP:20260101T000000Z",`DTSTART;VALUE=DATE:${c8(i)}`,`DTEND;VALUE=DATE:${new Date((T0+i+1)*864e5).toISOString().slice(0,10).replaceAll("-","")}`,`SUMMARY:${title.replace(/[\\;,]/g,"\\$&").replace(/[\r\n]+/g," ")}`,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Nhắc lịch","TRIGGER:-PT5H","END:VALARM","END:VEVENT"];
 const calendar=(name,ev)=>share(name,"text/calendar",["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//LichViet//VI",...ev,"END:VCALENDAR"].join("\r\n"));
 function ics(){
   const ev=[];live().forEach(g=>dates(g,todayIdx()).forEach(i=>ev.push(...vevent(i,`${c8(i)}-${g.d}-${g.m}-${encodeURIComponent(g.n).slice(0,40)}${g.k=="am"?"":"-"+g.k}`,`${g.n} (${label(g)})`))));
   if(!ev.length)return alert("Chưa có ngày nào sắp tới.");
   calendar("ngay-gio.ics",ev);
-}
-function icsRam(){
-  const ev=[],a=todayIdx();
-  for(let i=a;i<=Math.min(LAST,a+365);i++){const t=info(i);if(t.D==1||t.D==15)ev.push(...vevent(i,`${c8(i)}-ram`,`${t.D==1?"Mùng 1":"Rằm"} tháng ${t.M}${t.leap?" nhuận":""} âm lịch`))}
-  calendar("mung1-ram.ics",ev);
 }
 function backup(){share("lich-viet-sao-luu.json","application/json",JSON.stringify(live()))}
 async function restore(el){try{const l=norm(JSON.parse(await el.files[0].text())).filter(g=>!g.x),now=Date.now();
@@ -193,6 +190,7 @@ fetch("data.json").then(r=>r.json()).then(j=>{
   DB=j;const[a,b,c]=j.start.split("-").map(Number);T0=utc(a,b,c);LAST=j.days.length-1;cur=todayIdx();
   const d=date(cur);mon=[d.getUTCFullYear(),d.getUTCMonth()];
   $("#d1").value=iso(cur);$("#f1").value=iso(cur);$("#f2").value=iso(clamp(cur+60));$("#ly").value=d.getUTCFullYear();
+  $("#sub").href="webcal://"+location.host+location.pathname.replace(/[^/]*$/,"")+"mung1-ram.ics";
   $("#k1").value=iso(cur);$("#k2").value=iso(cur);span();kindChange();
   TRUC.forEach(t=>$("#ftr").add(new Option(t,t)));
   $("#mode").value=store.get("mode","d");$("#mode").onchange=e=>{store.set("mode",e.target.value);render()};
