@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lịch Việt">
+<meta name="theme-color" content="#ede8dc">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<title>Lịch Việt</title>
+<style>
+@font-face{font-family:Thu;src:url(thu.ttf)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#ede8dc;color:#0e0e0e;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;padding:10px 14px;display:none}
+.view.on{display:block}
+#today.on{display:flex;flex-direction:column;overflow:hidden;touch-action:none}
+nav{display:flex;background:#fff;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:11px;color:#77777c}
+nav button i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
+nav button.on{color:var(--tab);font-weight:700}
+.item button{border:1px solid #c9c0ae;background:#fff;color:#b00;border-radius:8px;padding:6px 10px;font-size:13px}
+.stack{flex:1;min-height:0;position:relative;margin:12px 0 14px;perspective:1200px}
+.stack:before,.stack:after{content:"";position:absolute;left:8px;right:8px;bottom:-6px;height:30px;background:#f4efe4;border:1px solid #cdc4b4;border-radius:0 0 16px 16px}
+.stack:after{left:16px;right:16px;bottom:-11px;z-index:-1;background:#e9e2d4}
+.sheet{position:absolute;inset:0;background:#fffdf7;border:1px solid #cdc4b4;border-radius:16px;display:flex;flex-direction:column;text-align:center;z-index:1;transform-origin:50% 0;overflow:hidden}
+.spine{background:var(--m);color:var(--on);font-weight:800;font-size:22px;padding:22px 0 10px;border:0;width:100%}
+.ring{position:absolute;top:-10px;width:9px;height:32px;border-radius:5px;background:#afb2ba;z-index:3;box-shadow:0 0 0 1px #8a8d95}
+.hol{background:#d61616;color:#fff;border-radius:20px;font-size:12px;font-weight:700;align-self:center;padding:3px 12px;margin-top:6px}
+.thu{font-family:Thu,cursive;font-weight:700;font-size:40px;line-height:1.15}
+.num{font-weight:800;font-size:min(116px,13.5vh);line-height:.95;letter-spacing:-3px}
+.sun{color:#d61616}
+.pic{flex:1;min-height:40px;margin:8px 16px;border-radius:12px;background:#e8eef5 center 70%/cover no-repeat}
+.lunar{color:#d61616;font-size:22px;font-weight:800}
+.cc{font-size:13.5px;font-weight:600;margin-top:2px}
+.cols{display:flex;margin:8px 8px 6px}.cols div{flex:1;font-size:16px;font-weight:800}.cols small{display:block;font-size:11px;color:#777;font-weight:500}
+.good{color:#12803c}.bad{color:#d61616}
+.gio{border-top:1px solid #d7cdbe;margin:0 16px;padding:5px 0 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;font-size:13px;font-weight:600}
+.gio b{grid-column:1/-1;color:#946200;font-size:11px}
+.hint{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#6e6455}
+.hint button{border:0;background:none;color:inherit;font-size:13px;padding:6px 4px}
+.box{background:#fffdf7;border:1px solid #d8d0c0;border-radius:14px;padding:12px;margin-bottom:10px}
+.head{display:flex;justify-content:space-between;align-items:center;background:var(--m);color:var(--on);border-radius:14px;padding:8px;margin-bottom:8px;font-weight:800;font-size:19px}
+.head button{border:0;background:rgba(255,255,255,.25);color:inherit;border-radius:10px;font-size:20px;width:40px;height:36px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.grid span{font-size:11px;font-weight:700;color:#777;padding:4px 0}
+.grid button{border:1px solid #e0d8c8;background:#fffdf7;border-radius:9px;height:52px;font-size:17px;font-weight:700;color:#0e0e0e}
+.grid button small{display:block;font-size:10px;font-weight:500;color:#777}
+.grid button.g{background:#e4f4e8}.grid button.b{background:#fdeceb}.grid button.t{border:2.5px solid var(--m)}
+.grid button.sun,.grid button.le{color:#d61616}
+label{display:block;font-size:13px;font-weight:600;margin:6px 0 3px}
+input,select{width:100%;font-size:16px;padding:9px;border:1px solid #c9c0ae;border-radius:10px;background:#fff;color:#0e0e0e}
+input[type=checkbox]{width:auto;margin-right:6px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.go{width:100%;border:0;border-radius:10px;background:var(--m);color:var(--on);font-size:16px;font-weight:700;padding:11px;margin-top:10px}
+.alt{background:#e7e1d3;color:#222}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%;background:#fffdf7;border:1px solid #d8d0c0;border-radius:12px;padding:10px 12px;margin-bottom:7px;font-size:14px;color:#0e0e0e}
+.note{font-size:12px;color:#6e6455;line-height:1.45;margin:6px 2px}
+</style></head><body>
+<main>
+<section class="view on" id="today">
+  <div class="stack"><div class="ring" style="left:18%"></div><div class="ring" style="right:18%"></div><div class="sheet" id="sheet"></div></div>
+  <div class="hint"><button onclick="flip(-1)">‹ Hôm trước</button><button onclick="goToday()"><b>Hôm nay</b></button><button onclick="flip(1)">Hôm sau ›</button></div>
+</section>
+<section class="view" id="month"></section>
+<section class="view" id="conv">
+  <div class="box"><b>Dương → Âm</b><label>Ngày dương lịch</label><input type="date" id="d1"><button class="go" onclick="s2l()">Xem</button></div>
+  <div class="box"><b>Âm → Dương</b><div class="row"><div><label>Ngày</label><input type="number" id="ld" min="1" max="30" value="1" inputmode="numeric"></div><div><label>Tháng</label><input type="number" id="lm" min="1" max="12" value="1" inputmode="numeric"></div><div><label>Năm</label><input type="number" id="ly" min="2026" max="2037" inputmode="numeric"></div></div>
+  <label><input type="checkbox" id="ln">Tháng nhuận</label><button class="go" onclick="l2s()">Đổi ngày</button><p class="note" id="cmsg"></p></div>
+  <div class="box"><b>Ảnh trên tờ lịch</b><select id="mode"><option value="d">Mỗi ngày một ảnh (như màn hình khóa)</option><option value="m">Mỗi tháng một ảnh</option></select>
+  <button class="go alt" onclick="offline()">Tải toàn bộ ảnh để dùng không mạng</button><p class="note" id="omsg">Khoảng 15 MB, nên dùng Wi-Fi.</p></div>
+</section>
+<section class="view" id="find">
+  <div class="box"><div class="row"><div><label>Từ ngày</label><input type="date" id="f1"></div><div><label>Đến ngày</label><input type="date" id="f2"></div></div>
+  <label>Trực</label><select id="ftr"><option value="">Tất cả</option></select>
+  <label><input type="checkbox" id="fw">Chỉ Thứ Bảy, Chủ Nhật</label><button class="go" onclick="find()">Tìm ngày</button>
+  <p class="note">Kết quả là ngày Hoàng đạo, không phạm Tam nương, Nguyệt kỵ. Đây là quan niệm dân gian, chỉ để tham khảo.</p></div><div id="fout"></div>
+</section>
+<section class="view" id="gio">
+  <div class="box"><label>Tên ngày giỗ, sự kiện</label><input id="gn" placeholder="Ví dụ: Giỗ ông nội">
+  <div class="row"><div><label>Ngày âm</label><input type="number" id="gd" min="1" max="30" inputmode="numeric"></div><div><label>Tháng âm</label><input type="number" id="gm" min="1" max="12" inputmode="numeric"></div></div>
+  <button class="go" onclick="addG()">Thêm</button></div>
+  <div id="glist"></div>
+  <button class="go" onclick="ics()">Đưa vào app Lịch của iPhone</button>
+  <div class="row"><button class="go alt" onclick="backup()">Sao lưu</button><button class="go alt" onclick="$('#rf').click()">Khôi phục</button></div>
+  <input type="file" id="rf" accept=".json" hidden onchange="restore(this)">
+  <p class="note">Dữ liệu chỉ lưu trên máy này. Hãy sao lưu sau khi nhập.</p>
+</section>
+</main>
+<nav></nav>
+<script src="app.js"></script>
+</body></html>
