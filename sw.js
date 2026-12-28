@@ -1,4 +1,4 @@
-const V="app-v3",CORE=["./","index.html","app.js","data.json","thu.ttf","manifest.json","icon-180.png"];
+const V="app-v4",CORE=["./","index.html","app.js","data.json","thu.ttf","manifest.json","icon-180.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"reload"})))));self.skipWaiting()});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!=V&&n!="anh-v1").map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

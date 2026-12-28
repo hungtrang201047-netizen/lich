@@ -32,13 +32,13 @@ function render(){
   const d=date(cur),t=info(cur),m=d.getUTCMonth(),sun=d.getUTCDay()==0?" sun":"";
   theme(m);
   $("#sheet").innerHTML=`<button class="spine" onclick="show('month')">THÁNG ${m+1} • ${d.getUTCFullYear()}</button>
-  <div class="body"><div class="bg" style="background-image:url('${photo(cur)}')"></div>
   ${t.hol?`<div class="hol">${t.hol}</div>`:""}
   <div class="thu${sun}">${THU[d.getUTCDay()]}</div><div class="num${sun}">${d.getUTCDate()}</div>
+  <div class="pic" style="background-image:url('${photo(cur)}')"></div>
   <div class="lunar">${t.D} tháng ${t.M}${t.leap?" nhuận":""} âm lịch</div>
   <div class="cc">Ngày ${t.day} • Tháng ${t.month}<br>Năm ${t.year}${t.bad?` • <span class="bad">${t.bad}</span>`:""}</div>
-  <div class="cols"><div class="${t.good?"good":"bad"}"><small>Loại ngày</small>${t.good?"Hoàng đạo":"Hắc đạo"}<small>${t.than}</small></div><div><small>Trực</small>${t.truc}</div><div><small>Tiết khí</small>${t.tk}</div></div>
-  <div class="gio"><b>GIỜ HOÀNG ĐẠO</b>${t.hours.map(h=>`<span>${h}</span>`).join("")}</div></div>`;
+  <div class="cols"><div class="${t.good?"good":"bad"}">${t.good?"Hoàng đạo":"Hắc đạo"}<small>${t.than}</small></div><div>Trực ${t.truc}<small>12 Trực</small></div><div>${t.tk}<small>Tiết khí</small></div></div>
+  <div class="gio"><b>GIỜ HOÀNG ĐẠO</b>${t.hours.map(h=>`<span>${h}</span>`).join("")}</div>`;
   [-1,1].forEach(k=>new Image().src=photo(clamp(cur+k)));
 }
 let busy=false;
